@@ -117,7 +117,7 @@ def cmd_run(args, cfg, lang) -> int:
 
 def cmd_preview(args, cfg, lang) -> int:
     if args.error:
-        pixels = panel.render_error(args.error)
+        pixels = panel.render_error(args.error, args.hint)
     elif args.values:
         numbers = [float(v) for v in args.values.split(",")]
         kinds = [("session", "session"), ("week", "all models"), ("model", "model")]
@@ -176,6 +176,7 @@ def main(argv=None) -> int:
     p.add_argument("--out", default="mind-the-limit-preview.png")
     p.add_argument("--values")
     p.add_argument("--error", choices=("usage", "claude"))
+    p.add_argument("--hint", choices=sorted(panel.HINTS))
     p.add_argument("--scale", type=int, default=20)
     sub.add_parser("status")
     sub.add_parser("uninstall")

@@ -39,6 +39,26 @@ FONT = {
 ROWS = (0, 5, 10)         # top line of each meter row
 ERROR_SYMBOLS = {"usage": "?", "claude": "C"}
 
+# A small picture next to the red symbol tells what kind of problem it is.
+HINT_COLOR = 0xE8B04A
+HINTS = {
+    # claude did not answer in time: an hourglass
+    "slow": ("1111111", "0100010", "0010100", "0001000", "0010100", "0111110", "1111111"),
+    # claude answered with an error: a cross
+    "failed": ("1000001", "0100010", "0010100", "0001000", "0010100", "0100010", "1000001"),
+    # claude answered, but without limits: an empty bar
+    "empty": ("1111111", "1000001", "1000001", "1000001", "1111111"),
+}
+
+
+def hint_for(reason: str, detail: str = "") -> Optional[str]:
+    """Which picture fits an unreadable reading (see usage.UsageUnavailable)."""
+    if reason == "claude-failed":
+        return "slow" if detail.startswith("no answer") else "failed"
+    if reason == "no-limits":
+        return "empty"
+    return None
+
 
 def _draw(grid: List[int], x0: int, y0: int, text: str, color: int, scale: int = 1) -> None:
     for i, ch in enumerate(text):
@@ -68,10 +88,21 @@ def render(meters: Sequence, colors: Optional[Dict[str, int]] = None) -> List[in
     return grid
 
 
-def render_error(code: str) -> List[int]:
-    """A large red symbol: `?` = the limits could not be read, `C` = the claude command is missing."""
+def render_error(code: str, hint: Optional[str] = None) -> List[int]:
+    """A large red symbol: `?` = the limits could not be read, `C` = the claude command is missing.
+
+    With a hint the symbol moves left and a small picture on the right says why: hourglass = no answer in time,
+    cross = claude ended with an error, empty bar = an answer without limits.
+    """
     grid = [OFF] * (SIZE * SIZE)
-    _draw(grid, 5, 3, ERROR_SYMBOLS.get(code, "?"), ERROR_COLOR, scale=2)
+    picture = HINTS.get(hint) if hint else None
+    _draw(grid, 1 if picture else 5, 3, ERROR_SYMBOLS.get(code, "?"), ERROR_COLOR, scale=2)
+    if picture:
+        y0 = 8 - (len(picture) + 1) // 2
+        for r, line in enumerate(picture):
+            for c, bit in enumerate(line):
+                if bit == "1":
+                    grid[(y0 + r) * SIZE + 9 + c] = HINT_COLOR
     return grid
 
 

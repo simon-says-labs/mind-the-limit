@@ -80,6 +80,23 @@ class ErrorImageTest(unittest.TestCase):
     def test_two_errors_look_different(self):
         self.assertNotEqual(panel.render_error("usage"), panel.render_error("claude"))
 
+    def test_hints_add_a_picture_and_differ(self):
+        plain = panel.render_error("usage")
+        seen = {tuple(plain)}
+        for hint in panel.HINTS:
+            pixels = panel.render_error("usage", hint)
+            self.assertIn(panel.HINT_COLOR, pixels)
+            self.assertIn(panel.ERROR_COLOR, pixels)
+            self.assertNotIn(tuple(pixels), seen)
+            seen.add(tuple(pixels))
+        self.assertNotIn(panel.HINT_COLOR, plain)
+
+    def test_hint_follows_the_reason(self):
+        self.assertEqual(panel.hint_for("claude-failed", "no answer within 120 s"), "slow")
+        self.assertEqual(panel.hint_for("claude-failed", "exit 1"), "failed")
+        self.assertEqual(panel.hint_for("no-limits", "Total cost: $0"), "empty")
+        self.assertIsNone(panel.hint_for("claude-missing"))
+
 
 class PngTest(unittest.TestCase):
     def test_png_is_valid_and_scaled(self):

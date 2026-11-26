@@ -87,7 +87,7 @@ class Runner:
                 self.say("unavailable_kept", reason=str(exc), minutes=int(age // 60), seconds=RETRY_AFTER_FAILURE)
                 self._write_state(error_time=stamp, error=str(exc))
             else:
-                pixels = panel.render_error(code)
+                pixels = panel.render_error(code, panel.hint_for(exc.reason, exc.detail))
                 self.retry_soon = False
                 if exc.reason != self.last_problem:
                     self.say("unavailable", reason=str(exc), symbol=panel.ERROR_SYMBOLS[code])

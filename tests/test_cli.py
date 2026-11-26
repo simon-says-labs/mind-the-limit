@@ -89,6 +89,7 @@ class AgentTest(Isolated):
         self.assertEqual(plist["EnvironmentVariables"]["PYTHONPATH"], "/A/app")
         self.assertTrue(plist["EnvironmentVariables"]["PATH"].startswith("/x/bin:"))
         self.assertTrue(plist["KeepAlive"])
+        self.assertEqual(plist["ProcessType"], "Standard")   # Background throttles claude past the time limit
         self.assertNotIn("WorkingDirectory", plist)
         plistlib.dumps(plist)
 

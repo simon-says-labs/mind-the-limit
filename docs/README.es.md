@@ -23,6 +23,7 @@ Tres filas, cada una con un número y una barra de ocho puntos. El color sustitu
 A partir del 99 % muestra 99 y una barra llena. Si Mind the Limit no puede leer los límites, la caja muestra un
 símbolo rojo grande en lugar de cifras antiguas: <img src="error-usage.png" width="40" alt="signo de interrogación rojo"> = límites no legibles,
 <img src="error-claude.png" width="40" alt="C roja"> = no se encontró el comando `claude`.
+Junto al `?`, una pequeña imagen indica el motivo: <img src="error-slow.png" width="40" alt="reloj de arena"> Claude Code no respondió a tiempo, <img src="error-failed.png" width="40" alt="cruz"> Claude Code terminó con un error, <img src="error-empty.png" width="40" alt="barra vacía"> respuesta sin límites.
 
 Si falla una sola lectura (alrededor del 2 % de las lecturas en el Mac de desarrollo), se mantienen los últimos valores
 y Mind the Limit vuelve a preguntar al cabo de un minuto. El `?` rojo solo aparece si ninguna lectura ha funcionado durante 15 minutos.

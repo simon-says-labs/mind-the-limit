@@ -93,12 +93,12 @@ class RunnerTest(unittest.TestCase):
         r.poll()
         r.clock.now += runner.STALE_AFTER + 1
         r.poll()
-        self.assertEqual(images(self.link)[-1], protocol.image(panel.render_error("usage")))
+        self.assertEqual(images(self.link)[-1], protocol.image(panel.render_error("usage", "failed")))
 
     def test_unreadable_limits_show_the_error_not_old_numbers(self):
         r = self.make(Source(usage.UsageUnavailable("no-limits")))
         r.poll()
-        self.assertEqual(images(self.link)[-1], protocol.image(panel.render_error("usage")))
+        self.assertEqual(images(self.link)[-1], protocol.image(panel.render_error("usage", "empty")))
         state = json.loads((Path(self.tmp.name) / "state.json").read_text())
         self.assertEqual(state["meters"], [])
         self.assertIn("no-limits", state["error"])

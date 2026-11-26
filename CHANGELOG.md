@@ -3,6 +3,16 @@
 All notable changes to Mind the Limit. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 - 2026-11-26
+
+- Fixed: the box could stay on the red `?` for hours. The background job ran as `ProcessType` Background, and launchd
+  throttles such a job's CPU and disk access, including the `claude -p /usage` it starts. Measured with Claude Code
+  2.1.314: 4 s at normal priority, over 400 s under the background policy, so every reading hit the 120 s limit. The job
+  now runs as Standard. Run `install` again to rewrite the background job.
+- The red `?` now comes with a small picture on the right that tells what went wrong: an hourglass when Claude Code did
+  not answer in time, a cross when it ended with an error, an empty bar when it answered without limits.
+  `preview --error usage --hint slow|failed|empty` shows them.
+
 ## 1.0.1 - 2026-10-08
 
 - A single failed reading no longer shows the red `?`: the last values stay for up to 15 minutes and the next try comes

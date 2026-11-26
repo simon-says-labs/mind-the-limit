@@ -90,7 +90,10 @@ def agent_plist(app_home: Path, log: Path, claude: Optional[str]) -> dict:
         "RunAtLoad": True,
         "KeepAlive": True,
         "ThrottleInterval": 30,
-        "ProcessType": "Background",
+        # Standard, not Background: launchd throttles a Background job's CPU and disk access, and the job's
+        # `claude -p /usage` inherits that. Measured 2026-11-26 with Claude Code 2.1.314: 4 s normally, over 400 s
+        # under the background policy (`taskpolicy -b`), so every reading hit the 120 s limit and the box stayed on `?`.
+        "ProcessType": "Standard",
         "StandardOutPath": str(log),
         "StandardErrorPath": str(log),
     }
